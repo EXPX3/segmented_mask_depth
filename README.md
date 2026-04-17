@@ -35,6 +35,19 @@ REPO_ROOT="$(pwd)"
 "${REPO_ROOT}/start_docker_compose_stack.sh"
 ```
 
+This script starts the stack in detached mode and returns after showing `docker compose ps`.
+
+## Start Attached
+
+From the parent repo root:
+
+```bash
+REPO_ROOT="$(pwd)"
+"${REPO_ROOT}/start_docker_compose_stack_attached.sh"
+```
+
+This variant keeps the compose output attached to the terminal and stops the stack when you press `Ctrl+C`.
+
 ## Stop
 
 From the parent repo root:
