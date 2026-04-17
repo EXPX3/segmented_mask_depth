@@ -1,0 +1,18 @@
+model:
+  id: yolov8_seg
+  description: YOLOv8 segmentation backend executed through the live YOLO-LiDAR-Fusion ROS container.
+  backend: yolo_lidar_fusion_live
+
+runtime:
+  compose_service: yolo_lidar_fusion_live
+  env:
+    YOLO_MODE: detect
+    YOLO_MODEL_SIZE: m
+    YOLO_EROSION: 25
+    YOLO_DEPTH: 20
+    YOLO_PCA: 0
+
+outputs:
+  masked_projected_image_topic: /yolo_lidar_fusion/masked_projected_image
+  tracked_objects_topic: ""
+  mask_distances_topic: ""

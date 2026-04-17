@@ -19,12 +19,15 @@ services:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
       ROS_LOCALHOST_ONLY: ${ROS_LOCALHOST_ONLY:-0}
       ZED_SERIAL_NUMBER: ${ZED_SERIAL_NUMBER:-0}
+      SEGMENTED_MASK_DEPTH_RIG: ${SEGMENTED_MASK_DEPTH_RIG:-zed2i_vlp16}
+      SEGMENTED_MASK_DEPTH_MODEL: ${SEGMENTED_MASK_DEPTH_MODEL:-yolov8_seg}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /dev:/dev
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
       - ./ws_vlp16zed2ifusion/launch:/ros2_ws/launch
+      - ./src/segmented_mask_depth_bringup:/ros2_ws/src/segmented_mask_depth_bringup
       - ./ws_vlp16zed2ifusion/src/vlp16zed2ifusion:/ros2_ws/src/vlp16zed2ifusion
       - ./ws_vlp16zed2ifusion/runtime_state/zed/settings:/usr/local/zed/settings
       - ./ws_vlp16zed2ifusion/runtime_state/zed/resources:/usr/local/zed/resources
@@ -38,9 +41,9 @@ services:
         if [ -f /ros2_ws/install/setup.bash ]; then
           source /ros2_ws/install/setup.bash
         fi
-        colcon build --packages-select vlp16zed2ifusion --symlink-install
+        colcon build --packages-select vlp16zed2ifusion segmented_mask_depth_bringup --symlink-install
         source /ros2_ws/install/setup.bash
-        ros2 launch /ros2_ws/launch/zed2i_vlp16_fusion.launch.py zed_serial_number:=$${ZED_SERIAL_NUMBER:-0} enable_rviz:=$${ENABLE_RVIZ:-true}
+        ros2 launch segmented_mask_depth_bringup pipeline.launch.py rig:=$${SEGMENTED_MASK_DEPTH_RIG:-zed2i_vlp16} model:=$${SEGMENTED_MASK_DEPTH_MODEL:-yolov8_seg} zed_serial_number:=$${ZED_SERIAL_NUMBER:-0} enable_rviz:=$${ENABLE_RVIZ:-true}
     healthcheck:
       test:
         - CMD-SHELL
@@ -75,19 +78,30 @@ services:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
       ROS_LOCALHOST_ONLY: ${ROS_LOCALHOST_ONLY:-0}
       YOLO_CONFIG_DIR: /root/.config/Ultralytics
-      FUSION_CONFIG_PATH: /ros2_ws/src/vlp16zed2ifusion/config/fusion_overlay_params.yaml
-      YOLO_IMAGE_TOPIC: /zed/zed_node/rgb/color/rect/image
-      YOLO_CAMERA_INFO_TOPIC: /zed/zed_node/rgb/color/rect/camera_info
-      YOLO_LIDAR_TOPIC: /velodyne_points
-      YOLO_OUTPUT_TOPIC: /yolo_lidar_fusion/masked_projected_image
-      YOLO_MODE: detect
-      YOLO_MODEL_SIZE: m
-      YOLO_EROSION: 25
-      YOLO_DEPTH: 20
+      SEGMENTED_MASK_DEPTH_RIG: ${SEGMENTED_MASK_DEPTH_RIG:-zed2i_vlp16}
+      SEGMENTED_MASK_DEPTH_MODEL: ${SEGMENTED_MASK_DEPTH_MODEL:-yolov8_seg}
+      SEGMENTED_MASK_DEPTH_RIG_CONFIG: ${SEGMENTED_MASK_DEPTH_RIG_CONFIG:-/ros2_ws/src/segmented_mask_depth_bringup/config/rigs/zed2i_vlp16.yaml}
+      SEGMENTED_MASK_DEPTH_MODEL_CONFIG: ${SEGMENTED_MASK_DEPTH_MODEL_CONFIG:-/ros2_ws/src/segmented_mask_depth_bringup/config/models/yolov8_seg.yaml}
+      SEGMENTED_MASK_DEPTH_IMAGE_TOPIC: ${SEGMENTED_MASK_DEPTH_IMAGE_TOPIC:-/zed/zed_node/rgb/color/rect/image}
+      SEGMENTED_MASK_DEPTH_CAMERA_INFO_TOPIC: ${SEGMENTED_MASK_DEPTH_CAMERA_INFO_TOPIC:-/zed/zed_node/rgb/color/rect/camera_info}
+      SEGMENTED_MASK_DEPTH_LIDAR_TOPIC: ${SEGMENTED_MASK_DEPTH_LIDAR_TOPIC:-/velodyne_points}
+      SEGMENTED_MASK_DEPTH_MASKED_IMAGE_TOPIC: ${SEGMENTED_MASK_DEPTH_MASKED_IMAGE_TOPIC:-/yolo_lidar_fusion/masked_projected_image}
+      SEGMENTED_MASK_DEPTH_MODEL_BACKEND: ${SEGMENTED_MASK_DEPTH_MODEL_BACKEND:-yolo_lidar_fusion_live}
+      FUSION_CONFIG_PATH: ${FUSION_CONFIG_PATH:-/ros2_ws/src/vlp16zed2ifusion/config/fusion_overlay_params.yaml}
+      YOLO_IMAGE_TOPIC: ${YOLO_IMAGE_TOPIC:-/zed/zed_node/rgb/color/rect/image}
+      YOLO_CAMERA_INFO_TOPIC: ${YOLO_CAMERA_INFO_TOPIC:-/zed/zed_node/rgb/color/rect/camera_info}
+      YOLO_LIDAR_TOPIC: ${YOLO_LIDAR_TOPIC:-/velodyne_points}
+      YOLO_OUTPUT_TOPIC: ${YOLO_OUTPUT_TOPIC:-/yolo_lidar_fusion/masked_projected_image}
+      YOLO_MODE: ${YOLO_MODE:-detect}
+      YOLO_MODEL_SIZE: ${YOLO_MODEL_SIZE:-m}
+      YOLO_EROSION: ${YOLO_EROSION:-25}
+      YOLO_DEPTH: ${YOLO_DEPTH:-20}
+      YOLO_PCA: ${YOLO_PCA:-0}
       YOLO_DISPLAY: ${YOLO_DISPLAY:-1}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ./external/YOLO-LiDAR-Fusion:/app/YOLO-LiDAR-Fusion
+      - ./src/segmented_mask_depth_bringup:/ros2_ws/src/segmented_mask_depth_bringup:ro
       - ./ws_vlp16zed2ifusion/src/vlp16zed2ifusion:/ros2_ws/src/vlp16zed2ifusion:ro
       - yolo_ultralytics_config:/root/.config/Ultralytics
     working_dir: /app/YOLO-LiDAR-Fusion

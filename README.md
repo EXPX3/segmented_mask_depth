@@ -20,11 +20,33 @@ The root repository owns:
 segmented_mask_depth/
   docker-compose.yml
   start_docker_compose_stack.sh
+  start_docker_compose_stack_attached.sh
   stop_docker_compose_stack.sh
+  tools/
+    resolve_stack_profile.py
+  src/
+    segmented_mask_depth_bringup/
   ws_vlp16zed2ifusion/        # git submodule
   external/
     YOLO-LiDAR-Fusion/        # git submodule
 ```
+
+## Profile Selection
+
+The parent repo now owns the first extension layer for selecting:
+
+- a sensor rig profile
+- a segmentation model profile
+
+Current profiles:
+
+- `SEGMENTED_MASK_DEPTH_RIG=zed2i_vlp16`
+- `SEGMENTED_MASK_DEPTH_MODEL=yolov8_seg`
+
+They are defined in:
+
+- `src/segmented_mask_depth_bringup/config/rigs/`
+- `src/segmented_mask_depth_bringup/config/models/`
 
 ## Start
 
@@ -32,6 +54,8 @@ From the parent repo root:
 
 ```bash
 REPO_ROOT="$(pwd)"
+export SEGMENTED_MASK_DEPTH_RIG="${SEGMENTED_MASK_DEPTH_RIG:-zed2i_vlp16}"
+export SEGMENTED_MASK_DEPTH_MODEL="${SEGMENTED_MASK_DEPTH_MODEL:-yolov8_seg}"
 "${REPO_ROOT}/start_docker_compose_stack.sh"
 ```
 
@@ -43,6 +67,8 @@ From the parent repo root:
 
 ```bash
 REPO_ROOT="$(pwd)"
+export SEGMENTED_MASK_DEPTH_RIG="${SEGMENTED_MASK_DEPTH_RIG:-zed2i_vlp16}"
+export SEGMENTED_MASK_DEPTH_MODEL="${SEGMENTED_MASK_DEPTH_MODEL:-yolov8_seg}"
 "${REPO_ROOT}/start_docker_compose_stack_attached.sh"
 ```
 

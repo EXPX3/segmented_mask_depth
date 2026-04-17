@@ -5,6 +5,8 @@ docker-compose.override.yml
 .idea/
 .vscode/
 .DS_Store
+__pycache__/
+*.pyc
 *.swp
 *.swo
 *.log

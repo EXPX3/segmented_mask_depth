@@ -1,0 +1,23 @@
+rig:
+  id: zed2i_vlp16
+  description: ZED 2i stereo camera paired with a Velodyne VLP16 sensor stack.
+
+publisher:
+  launch_file: /ros2_ws/launch/zed2i_vlp16_fusion.launch.py
+  launch_arguments:
+    zed_serial_number: "{zed_serial_number}"
+    enable_rviz: "{enable_rviz}"
+
+topics:
+  image_topic: /zed/zed_node/rgb/color/rect/image
+  camera_info_topic: /zed/zed_node/rgb/color/rect/camera_info
+  lidar_topic: /velodyne_points
+  fusion_config_path: /ros2_ws/src/vlp16zed2ifusion/config/fusion_overlay_params.yaml
+
+frames:
+  world_frame: map
+  camera_root_frame: zed_camera_link
+  lidar_frame: velodyne
+
+outputs:
+  projected_image_topic: /vlp16zed2ifusion/projected_image
