@@ -98,6 +98,9 @@ services:
       YOLO_DEPTH: ${YOLO_DEPTH:-20}
       YOLO_PCA: ${YOLO_PCA:-0}
       YOLO_DISPLAY: ${YOLO_DISPLAY:-1}
+      YOLO_WINDOW_FULLSCREEN: ${YOLO_WINDOW_FULLSCREEN:-1}
+      YOLO_WINDOW_WIDTH: ${YOLO_WINDOW_WIDTH:-1920}
+      YOLO_WINDOW_HEIGHT: ${YOLO_WINDOW_HEIGHT:-1080}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ./external/YOLO-LiDAR-Fusion:/app/YOLO-LiDAR-Fusion
