@@ -1,0 +1,97 @@
+name: segmented_mask_depth_stack
+
+services:
+  vlp16zed2i_publisher:
+    build:
+      context: ./ws_vlp16zed2ifusion
+      dockerfile: docker/Dockerfile
+    image: ${PUBLISHER_IMAGE:-vlp16zed2ifusion:ubuntu22humble}
+    container_name: vlp16zed2i_publisher
+    network_mode: host
+    ipc: host
+    privileged: true
+    gpus: all
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1"
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_LOCALHOST_ONLY: ${ROS_LOCALHOST_ONLY:-0}
+      ZED_SERIAL_NUMBER: ${ZED_SERIAL_NUMBER:-0}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev:/dev
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - ./ws_vlp16zed2ifusion/launch:/ros2_ws/launch
+      - ./ws_vlp16zed2ifusion/src/vlp16zed2ifusion:/ros2_ws/src/vlp16zed2ifusion
+      - ./ws_vlp16zed2ifusion/runtime_state/zed/settings:/usr/local/zed/settings
+      - ./ws_vlp16zed2ifusion/runtime_state/zed/resources:/usr/local/zed/resources
+      - ./ws_vlp16zed2ifusion/runtime_state/nvidia/ComputeCache:/root/.nv/ComputeCache
+    working_dir: /ros2_ws
+    command:
+      - bash
+      - -lc
+      - |
+        source /opt/ros/humble/setup.bash
+        if [ -f /ros2_ws/install/setup.bash ]; then
+          source /ros2_ws/install/setup.bash
+        fi
+        colcon build --packages-select vlp16zed2ifusion --symlink-install
+        source /ros2_ws/install/setup.bash
+        ros2 launch /ros2_ws/launch/zed2i_vlp16_fusion.launch.py zed_serial_number:=$${ZED_SERIAL_NUMBER:-0} enable_rviz:=$${ENABLE_RVIZ:-true}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          bash -lc 'source /opt/ros/humble/setup.bash &&
+          if [ -f /ros2_ws/install/setup.bash ]; then source /ros2_ws/install/setup.bash; fi &&
+          timeout 15 ros2 topic echo /velodyne_points --once >/dev/null 2>&1 &&
+          timeout 15 ros2 topic echo /zed/zed_node/rgb/color/rect/camera_info --once >/dev/null 2>&1 &&
+          timeout 15 ros2 topic echo /zed/zed_node/rgb/color/rect/image --once >/dev/null 2>&1'
+      interval: 10s
+      timeout: 15s
+      retries: 60
+      start_period: 60s
+
+  yolo_lidar_fusion_live:
+    build:
+      context: ./external/YOLO-LiDAR-Fusion
+      dockerfile: docker/Dockerfile.live_ros
+    image: yolo-lidar-fusion:live-ros
+    container_name: yolo_lidar_fusion_live
+    depends_on:
+      vlp16zed2i_publisher:
+        condition: service_healthy
+    network_mode: host
+    ipc: host
+    gpus: all
+    stdin_open: true
+    tty: true
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1"
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_LOCALHOST_ONLY: ${ROS_LOCALHOST_ONLY:-0}
+      YOLO_CONFIG_DIR: /root/.config/Ultralytics
+      FUSION_CONFIG_PATH: /ros2_ws/src/vlp16zed2ifusion/config/fusion_overlay_params.yaml
+      YOLO_IMAGE_TOPIC: /zed/zed_node/rgb/color/rect/image
+      YOLO_CAMERA_INFO_TOPIC: /zed/zed_node/rgb/color/rect/camera_info
+      YOLO_LIDAR_TOPIC: /velodyne_points
+      YOLO_OUTPUT_TOPIC: /yolo_lidar_fusion/masked_projected_image
+      YOLO_MODE: detect
+      YOLO_MODEL_SIZE: m
+      YOLO_EROSION: 25
+      YOLO_DEPTH: 20
+      YOLO_DISPLAY: ${YOLO_DISPLAY:-1}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./external/YOLO-LiDAR-Fusion:/app/YOLO-LiDAR-Fusion
+      - ./ws_vlp16zed2ifusion/src/vlp16zed2ifusion:/ros2_ws/src/vlp16zed2ifusion:ro
+      - yolo_ultralytics_config:/root/.config/Ultralytics
+    working_dir: /app/YOLO-LiDAR-Fusion
+    command: ["/usr/local/bin/yolo_live_ros.sh"]
+
+volumes:
+  yolo_ultralytics_config:

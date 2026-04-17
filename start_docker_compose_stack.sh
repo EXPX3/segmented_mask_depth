@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMPOSE_FILE="${SCRIPT_DIR}/docker-compose.yml"
+
+# Change this line if you want to use a different publisher image tag.
+export PUBLISHER_IMAGE="${PUBLISHER_IMAGE:-vlp16zed2ifusion:ubuntu22humble}"
+# Change this line if you want RViz disabled by default.
+export ENABLE_RVIZ="${ENABLE_RVIZ:-true}"
+# Change this line if you want the YOLO OpenCV display disabled by default.
+export YOLO_DISPLAY="${YOLO_DISPLAY:-1}"
+export DISPLAY="${DISPLAY:-:0}"
+
+if command -v xhost >/dev/null 2>&1; then
+  xhost +local:root >/dev/null 2>&1 || true
+fi
+
+echo "Starting stack with publisher image: ${PUBLISHER_IMAGE}"
+echo "RViz enabled: ${ENABLE_RVIZ}"
+echo "YOLO display enabled: ${YOLO_DISPLAY}"
+docker compose -f "${COMPOSE_FILE}" up -d "$@"
+
+echo
+echo "Stack status:"
+docker compose -f "${COMPOSE_FILE}" ps

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMPOSE_FILE="${SCRIPT_DIR}/docker-compose.yml"
+
+echo "Stopping stack defined in ${COMPOSE_FILE}"
+docker compose -f "${COMPOSE_FILE}" down "$@"
+
+echo
+echo "Remaining stack status:"
+docker compose -f "${COMPOSE_FILE}" ps

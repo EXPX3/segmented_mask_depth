@@ -1,0 +1,6 @@
+[submodule "ws_vlp16zed2ifusion"]
+	path = ws_vlp16zed2ifusion
+	url = https://github.com/EXPX3/ws_vlp16zed2ifusion.git
+[submodule "external/YOLO-LiDAR-Fusion"]
+	path = external/YOLO-LiDAR-Fusion
+	url = https://github.com/EXPX3/YOLO-LiDAR-Fusion.git
